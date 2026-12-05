@@ -10,6 +10,16 @@
       "path": "data/snapshots/v1/nvda.csv",
       "row_count": 1007,
       "sha256": "4f32dd795f7c8461dcae31b92011f9fd0009e8954c9dba4c927345a803221f11"
+    },
+    "v2": {
+      "cutoff_date": "2018-02-07",
+      "dvc_file": "data/snapshots/v2/nvda.csv.dvc",
+      "first_date": "2013-02-08",
+      "git_tag": "data-v2",
+      "last_date": "2018-02-07",
+      "path": "data/snapshots/v2/nvda.csv",
+      "row_count": 1259,
+      "sha256": "7d6111d0d9ec78b6b310038e1a65dd78ac76769dde5d3c96e46cdef531e17d48"
     }
   },
   "source": "data/raw/all_stocks_5yr.csv"
