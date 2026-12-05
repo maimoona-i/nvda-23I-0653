@@ -1,6 +1,6 @@
 PYTHON ?= python3
 
-.PHONY: all data extract validate test train service mock-api dvc-setup
+.PHONY: all data extract validate test train service mock-api dvc-setup modal-deploy modal-deploy-replay modal-stop modal-logs
 
 all: data test
 
@@ -26,3 +26,17 @@ dvc-setup:
 
 service:
 	DATA_MODE=$${DATA_MODE:-offline} $(PYTHON) -m uvicorn src.service:app --host 0.0.0.0 --port 8000
+
+MODAL ?= modal
+
+modal-deploy:
+	MODAL_DATA_MODE=offline $(MODAL) deploy deploy/modal_app.py
+
+modal-deploy-replay:
+	MODAL_DATA_MODE=replay $(MODAL) deploy deploy/modal_app.py
+
+modal-stop:
+	$(MODAL) app stop nvda-23i-0653
+
+modal-logs:
+	$(MODAL) app logs nvda-23i-0653
