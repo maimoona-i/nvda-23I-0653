@@ -1,0 +1,14 @@
+artifact_uri: file:///home/maimoona/Documents/nvda-23I-0653/mlruns/192271058416591487/c67cfd817f944180bcc672387acd3f5d/artifacts
+end_time: 1796454633062
+entry_point_name: ''
+experiment_id: '192271058416591487'
+lifecycle_stage: active
+run_id: c67cfd817f944180bcc672387acd3f5d
+run_name: nvda-v2-historical_60_label_baseline
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1796454633037
+status: 3
+tags: []
+user_id: maimoona

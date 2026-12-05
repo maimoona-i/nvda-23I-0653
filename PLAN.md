@@ -60,3 +60,4 @@ Data flow: read only the supplied CSV in offline mode; select NVDA rows, validat
 - 2026-12-05: DVC v1 snapshot created and pushed to the in-repository local remote; v1 cutoff is the 80% chronological row boundary derived from the supplied data.
 - 2026-12-05: DVC v2 full snapshot is recorded and tagged; both snapshot hashes are in `evidence/data_manifest.json`.
 - 2026-12-05: Verified DVC reports a clean workspace, manifest SHA-256 values match both snapshots, tags are published, and a clean temporary clone restores both snapshots via `dvc pull` from the repository-local remote.
+- 2026-12-05: Implemented and ran `make train` on both DVC snapshots. Five-fold expanding evaluation compared the SPEC rolling-60 baseline, logistic regression, and a shallow decision tree; baseline had the lowest Brier on both, so it is the selected serving model. Both MLflow runs, model hashes/reload, manifest provenance, and v1 fallback pointer were verified; 12 tests pass.

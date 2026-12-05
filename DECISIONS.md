@@ -10,6 +10,9 @@
 - Use `mlflow-skinny` with a local file store rather than the full MLflow server image, reducing image and service complexity while retaining the required local run/artifact tracking.
 - Put DVC's local remote under `dvc_storage/` and commit its objects with the snapshot metadata. The remote URL is repository-relative, allowing a fresh clone to run `dvc pull` without a separate external storage service; this remains a planned behavior until the user runs the DVC script.
 - Keep `data/nvda.csv` ignored and reproducibly generate it with `make data`; the raw 29 MB source remains excluded, while DVC snapshots will be recorded separately after manual DVC installation.
+- Build each feature from bars through the prediction session only: 1/5/10-session close returns, 10/20-session return volatility, log-volume change, high-low range, intraday return, and overnight gap. Label each row from the next observed session close, ties as 0, and omit the final unlabeled bar.
+- Use five expanding `TimeSeriesSplit` folds without shuffling. Compare the SPEC trailing-60-label clipped historical UP fraction, standardized logistic regression, and a depth-3 decision tree with at least 20 samples per leaf. Select the lowest out-of-fold Brier score because probability quality is the primary scoring objective.
+- On v1, the baseline Brier (0.2518) beats logistic regression (0.2529) and the tree (0.2762); on v2 it also wins (0.2514 vs 0.2546 and 0.2701). Logistic regression has higher accuracy on these historical holdouts, but its probabilities score worse by Brier, so the baseline remains the selected serving candidate under the fixed rule.
 
 ## Risks
 
@@ -19,6 +22,8 @@
 - The three-hour build window is tight relative to the required service/tool breadth; prioritize functioning evidence over file-presence claims.
 - Earlier in the workflow DVC was absent and the user requested manual installation, so initialization was deferred to `scripts/dvc_setup.sh`. The user subsequently ran that script; this was verified on 2026-12-05.
 - The DVC local-remote retrieval flow was initially unverified. It was later verified with `dvc status` and a temporary fresh clone whose removed snapshot outputs were restored by `dvc pull`; manifest hashes matched the restored files.
+- MLflow 3.18 rejects its file store by default; the trainer explicitly sets `MLFLOW_ALLOW_FILE_STORE=true` to honor the requested local file-store workflow.
+- A first artifact reload check found the baseline model class had been serialized under `__main__`; moving it to `src/model_types.py` made both versioned joblib artifacts importable and reloadable.
 
 ## Bugs and Debugging
 

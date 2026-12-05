@@ -10,7 +10,7 @@ Install project dependencies manually with `python -m pip install -r requirement
 Run `make test` for the standard-library unit suite. Run `make all` to extract, validate, and test the data pipeline.
 
 ## Train
-Not implemented yet. A reproducible training command will be documented after the training pipeline is built.
+Run `make train` to build past/current-only OHLCV features, evaluate the 60-label baseline, logistic regression, and a shallow decision tree with five expanding time-series folds, then fit and track v1/v2 artifacts in the local MLflow file store. Selection uses the lowest walk-forward Brier score across the three compared candidates. The command writes versioned joblib models, serving/fallback pointers, and `evidence/model_manifest.json`.
 
 ## Architecture
 Planned. See [PLAN.md](PLAN.md) for the initial architecture and build sequence.
@@ -30,3 +30,4 @@ Predictions are uncertain estimates based only on available historical data. Mar
 - 2026-12-05: Created DVC v1 training snapshot through 2017-02-07 (1007 rows, SHA-256 4f32dd795f7c8461dcae31b92011f9fd0009e8954c9dba4c927345a803221f11); local remote is Git-tracked for fresh-clone retrieval.
 - 2026-12-05: Created DVC v2 full-data snapshot (1259 rows, SHA-256 7d6111d0d9ec78b6b310038e1a65dd78ac76769dde5d3c96e46cdef531e17d48); manifest records both snapshot hashes.
 - 2026-12-05: Verified DVC status, both manifest hashes and snapshot row/date metadata, DVC object MD5/size, published `data-v1`/`data-v2` tags, and fresh-clone `dvc pull`. Files changed: `README.md`, `PLAN.md`, `DECISIONS.md`, `prompts.jsonl`. Verification: project-venv `dvc status` reported `Data and pipelines are up to date`; fresh-clone pull restored both snapshots and SHA-256 values matched the manifest; both tags and `main` were present on origin.
+- 2026-12-05: Added walk-forward ML evaluation and two-version MLflow training; selected models by lowest Brier across baseline, logistic regression, and shallow tree. Files changed: `src/ml_pipeline.py`, `src/model_types.py`, `tests/test_ml_pipeline.py`, `Makefile`, `models/`, `evidence/model_manifest.json`, `mlruns/`, `README.md`, `PLAN.md`, `DECISIONS.md`, `prompts.jsonl`. Verification: `make PYTHON=.venv/bin/python train` completed v1/v2 with MLflow run IDs `48a782214a964fcbbe52cbe8db5877f5` and `c67cfd817f944180bcc672387acd3f5d`; all 12 tests passed; both model artifacts reloaded and matched manifest hashes, MLflow params/artifacts matched provenance, and serving/fallback pointer hashes passed.
