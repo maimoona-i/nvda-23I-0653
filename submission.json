@@ -1,0 +1,13 @@
+{
+  "challenge_path": "challenge.md",
+  "roll_no": "23I-0653",
+  "repo_url": "https://github.com/maimoona-i/nvda-23I-0653",
+  "plan_path": "PLAN.md",
+  "compose_path": "compose.yaml",
+  "test_command": "make PYTHON=.venv/bin/python test",
+  "train_command": "make PYTHON=.venv/bin/python train",
+  "evidence_path": "evidence",
+  "prompt_log_path": "prompts.jsonl",
+  "model_manifest_path": "evidence/model_manifest.json",
+  "ci_workflow_path": ".github/workflows/ci.yml"
+}

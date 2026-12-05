@@ -26,13 +26,13 @@ Container commands:
 - `docker compose ps`
 
 ## Architecture
-Planned. See [PLAN.md](PLAN.md) for the initial architecture and build sequence.
+FastAPI exposes the student endpoints and automatically starts the replay listener in replay mode. The listener fetches and validates authoritative snapshots, performs fixed data/performance drift checks, predicts or abstains, persists payloads before submission, retries identical payloads, and records receipts and agent evidence. Docker Compose runs app, Prometheus, Alertmanager, and Grafana; the dev mock is isolated under the `dev` profile. MLflow is local and file-backed in the app. See [PLAN.md](PLAN.md) and [DECISIONS.md](DECISIONS.md).
 
 ## Agent states
-To be defined with the replay listener implementation; contract states include WAITING, OPEN, CLOSED, and FINISHED.
+The service reports `STOPPED` offline, and replay states include `WAITING`, `OPEN`, `CLOSED`, `FINISHED`, and `ERROR`. `last_action` uses `FETCH`, `VALIDATE`, `DRIFT_CHECK`, `RETRAIN_REQUESTED`, `TRAIN`, `QUALITY_CHECK`, `PROMOTE`, `REJECT`, `PREDICT`, `SUBMIT`, `ABSTAIN`, or `ERROR`.
 
 ## Limitations
-Predictions are uncertain estimates based only on available historical data. Market conditions and input quality can change; the service cannot guarantee returns and does not execute trades. Replay mode must use only the instructor-visible snapshot and must not use future data.
+Predictions are uncertain estimates based only on available historical data. Market conditions and input quality can change; the service cannot guarantee returns and does not execute trades. Replay mode uses only the instructor-visible snapshot and never future data. Offline mode never contacts the instructor API. Slack requires a private runtime webhook; replay credentials are supplied later and never stored in Git.
 
 ## Drift and Adaptation
 Data drift compares return, 20-session volatility, and volume distributions with fixed PSI 0.25 / KS 0.10 thresholds and 60-sample windows. Performance drift uses rolling matured-outcome Brier with 30-sample minimum and fixed 0.30 threshold. An actionable alert starts TRAIN, gated QUALITY_CHECK, then PROMOTE or REJECT evidence; insufficient data logs RETRAIN_REQUESTED as BLOCKED.
@@ -54,3 +54,4 @@ Data drift compares return, 20-session volatility, and volume distributions with
 - 2026-12-05: Added Dockerfile, Compose stack, offline wheel cache installation, Prometheus/Alertmanager/Grafana provisioning, dev mock profile, named volumes, `.env.example`, and GHCR CI workflow. Files changed: `Dockerfile`, `compose.yaml`, `.env.example`, `.dockerignore`, `monitoring/`, `.github/workflows/ci.yml`, `scripts/`. Verification: `docker compose config -q` passed; app/Prometheus/Alertmanager/Grafana and dev mock containers started; all app endpoints returned 200/404 as specified; container `make test` passed 32 tests and container `make train` completed v1/v2 logistic selection.
 - 2026-12-05: Verified Compose startup and container test/train commands. Fixed CI Docker context by generating runtime wheels before Docker build and normalizing the GHCR image name to lowercase. Verification: container tests passed 32 tests; container training completed v1/v2; Docker build and GHCR login passed before the repository-name correction.
 - 2026-12-05: Restarted the full Compose stack with the private runtime Slack webhook and triggered a real Alertmanager test alert. Alertmanager accepted it, routed it to receiver `slack`, reported cluster ready, and exposed Slack notification counter `1` with no Slack failures. Files changed: `scripts/alertmanager_entrypoint.sh`, `evidence/alerts/`. Verification: app/Prometheus/Alertmanager/Grafana restarted successfully; app health returned HTTP 200; active-alert API contained fingerprint `b51eeab99cac9c07`; status API redacted `api_url` as `<secret>`. The webhook is not stored in evidence or Git.
+- 2026-12-05: Included the Slack alert screenshot and exported both verified MLflow run records to `evidence/mlflow_runs.json`. Added `submission.json` and `challenge.md` with the repository artifact map and honest exercise reflection.

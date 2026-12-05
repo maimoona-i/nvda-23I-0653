@@ -1,0 +1,100 @@
+{
+  "runs": [
+    {
+      "artifact_uri": "file:///home/maimoona/Documents/nvda-23I-0653/mlruns/192271058416591487/7e06e3e5f98442739a516c2f93200b22/artifacts",
+      "end_time": 1796456480563,
+      "metrics": {
+        "decision_tree_accuracy": 0.5060975609756098,
+        "decision_tree_auc": 0.49929795506912444,
+        "decision_tree_balanced_accuracy": 0.49691580261136714,
+        "decision_tree_brier": 0.2761576260010042,
+        "decision_tree_log_loss": 0.7579589940340203,
+        "historical_60_label_baseline_accuracy": 0.4951219512195122,
+        "historical_60_label_baseline_auc": 0.4917074692780338,
+        "historical_60_label_baseline_balanced_accuracy": 0.4788906490015361,
+        "historical_60_label_baseline_brier": 0.251789972899729,
+        "historical_60_label_baseline_log_loss": 0.6968767823852129,
+        "strongly_regularized_logistic_accuracy": 0.5280487804878049,
+        "strongly_regularized_logistic_auc": 0.5212713613671275,
+        "strongly_regularized_logistic_balanced_accuracy": 0.5003600230414746,
+        "strongly_regularized_logistic_brier": 0.24843690195756363,
+        "strongly_regularized_logistic_log_loss": 0.6900737593479551,
+        "validation_samples": 820.0
+      },
+      "params": {
+        "baseline_window": "60",
+        "dataset_sha256": "4f32dd795f7c8461dcae31b92011f9fd0009e8954c9dba4c927345a803221f11",
+        "dvc_object_md5": "41d3fbba2def36ad6d636518432a9d82",
+        "dvc_revision": "data-v1",
+        "evaluation": "5-fold expanding TimeSeriesSplit",
+        "feature_count": "9",
+        "selected_model": "strongly_regularized_logistic",
+        "snapshot_version": "v1",
+        "training_rows": "986"
+      },
+      "run_id": "7e06e3e5f98442739a516c2f93200b22",
+      "run_name": "nvda-v1-strongly_regularized_logistic",
+      "snapshot": "v1",
+      "start_time": 1796456480531,
+      "status": "FINISHED",
+      "tags": {
+        "mlflow.runName": "nvda-v1-strongly_regularized_logistic",
+        "mlflow.source.git.branch": "main",
+        "mlflow.source.git.commit": "809ac682cb19c0e4b35729e285472d106a1a6bf8",
+        "mlflow.source.git.repoURL": "https://github.com/maimoona-i/nvda-23I-0653.git",
+        "mlflow.source.name": "/home/maimoona/Documents/nvda-23I-0653/src/ml_pipeline.py",
+        "mlflow.source.type": "LOCAL",
+        "mlflow.user": "maimoona"
+      }
+    },
+    {
+      "artifact_uri": "file:///home/maimoona/Documents/nvda-23I-0653/mlruns/192271058416591487/0f6e7fb3c7d7497eb5539c470d05279d/artifacts",
+      "end_time": 1796456480713,
+      "metrics": {
+        "decision_tree_accuracy": 0.5184466019417475,
+        "decision_tree_auc": 0.4833723475116567,
+        "decision_tree_balanced_accuracy": 0.4986392615853078,
+        "decision_tree_brier": 0.2701088366803937,
+        "decision_tree_log_loss": 0.7416598599079526,
+        "historical_60_label_baseline_accuracy": 0.5067961165048543,
+        "historical_60_label_baseline_auc": 0.4885393472261871,
+        "historical_60_label_baseline_balanced_accuracy": 0.4826910267389856,
+        "historical_60_label_baseline_brier": 0.2514083063646171,
+        "historical_60_label_baseline_log_loss": 0.6961310972350409,
+        "strongly_regularized_logistic_accuracy": 0.5320388349514563,
+        "strongly_regularized_logistic_auc": 0.5128594538015034,
+        "strongly_regularized_logistic_balanced_accuracy": 0.4899038919021791,
+        "strongly_regularized_logistic_brier": 0.24822218657328765,
+        "strongly_regularized_logistic_log_loss": 0.6896281556510546,
+        "validation_samples": 1030.0
+      },
+      "params": {
+        "baseline_window": "60",
+        "dataset_sha256": "7d6111d0d9ec78b6b310038e1a65dd78ac76769dde5d3c96e46cdef531e17d48",
+        "dvc_object_md5": "42b763422347afac23e5491c4f9b03a7",
+        "dvc_revision": "data-v2",
+        "evaluation": "5-fold expanding TimeSeriesSplit",
+        "feature_count": "9",
+        "selected_model": "strongly_regularized_logistic",
+        "snapshot_version": "v2",
+        "training_rows": "1238"
+      },
+      "run_id": "0f6e7fb3c7d7497eb5539c470d05279d",
+      "run_name": "nvda-v2-strongly_regularized_logistic",
+      "snapshot": "v2",
+      "start_time": 1796456480688,
+      "status": "FINISHED",
+      "tags": {
+        "mlflow.runName": "nvda-v2-strongly_regularized_logistic",
+        "mlflow.source.git.branch": "main",
+        "mlflow.source.git.commit": "809ac682cb19c0e4b35729e285472d106a1a6bf8",
+        "mlflow.source.git.repoURL": "https://github.com/maimoona-i/nvda-23I-0653.git",
+        "mlflow.source.name": "/home/maimoona/Documents/nvda-23I-0653/src/ml_pipeline.py",
+        "mlflow.source.type": "LOCAL",
+        "mlflow.user": "maimoona"
+      }
+    }
+  ],
+  "schema_version": "1.0",
+  "tracking_uri": "file:///home/maimoona/Documents/nvda-23I-0653/mlruns"
+}
