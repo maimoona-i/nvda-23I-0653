@@ -17,6 +17,14 @@ Run `make data` first, then `make mock-api`. This starts the development-only mo
 
 Development scenario environment switches: `MOCK_MALFORMED_ROWS=null_close,duplicate_date,negative_volume,invalid_ohlc`, `MOCK_REPAIR_BAR=1`, `MOCK_PRICE_SHIFT=1.2`, `MOCK_VOLATILITY_SHIFT=2`, `MOCK_VOLUME_SHIFT=3`, optional `MOCK_SHIFT_AFTER_DATE=YYYY-MM-DD`, `MOCK_TRANSIENT_STATUS=429` or `503`, and `MOCK_TRANSIENT_COUNT=1`. Shift values multiply only existing local CSV values after the cutoff; these are mock-only perturbations, not replay data. `MOCK_MARKET_API_TOKEN`, `MOCK_SESSION_ID`, `MOCK_WAIT_SECONDS`, `MOCK_OPEN_SECONDS`, `MOCK_CLOSED_SECONDS`, `MOCK_POLL_SECONDS`, `MOCK_HOST`, and `MOCK_PORT` configure the local mock.
 
+## Docker Compose
+Run `docker compose up --build -d` for app:8000, Prometheus:9090, Alertmanager:9093, and Grafana:3000. Start the local instructor mock with `docker compose --profile dev up -d mock` on port 8100. Runtime configuration is read only from `.env`; copy `.env.example` to `.env` and leave `DATA_MODE=offline` locally. The app, models, MLflow store, evidence, and Grafana use named volumes.
+
+Container commands:
+- `docker compose exec app make test`
+- `docker compose exec app make train`
+- `docker compose ps`
+
 ## Architecture
 Planned. See [PLAN.md](PLAN.md) for the initial architecture and build sequence.
 
@@ -43,3 +51,4 @@ Data drift compares return, 20-session volatility, and volume distributions with
 - 2026-12-05: Updated README with supervised model selection and student replay service commands. Files changed: `README.md`. Verification: N/A
 - 2026-12-05: Replaced the baseline serving choice with a genuine strongly regularized standardized logistic regression (C=0.001). Files changed: `src/ml_pipeline.py`, `src/agent.py`, `src/service.py`, `tests/test_agent_service.py`, model artifacts, manifest and MLflow runs. Verification: `make PYTHON=.venv/bin/python train` selected the logistic model for v1/v2; v1/v2 Brier 0.2484/0.2482 versus baseline 0.2518/0.2514 and tree 0.2762/0.2701. `make PYTHON=.venv/bin/python test` passed 27 tests; `git diff --check` passed. Local mock replay accepted an exact prediction payload with HTTP 201 and receipt `833e9391b6b6482a8906e20debd9bc78`; agent evidence and pending-payload checks passed; both port-8100 and port-8000 processes were stopped.
 - 2026-12-05: Added fixed PSI/KS data drift and rolling-Brier performance drift, automatic retraining requests, quality-gate promotion/rejection, previous-model fallback, and pytest lifecycle coverage. Files changed: `src/drift.py`, `src/agent.py`, `tests/test_drift_lifecycle.py`, `Makefile`, `DECISIONS.md`, `README.md`, `requirements.txt`. Verification: `make PYTHON=.venv/bin/python test` passed 32 tests with 10 subtests; `git diff --check` passed. No external replay or market API was contacted.
+- 2026-12-05: Added Dockerfile, Compose stack, offline wheel cache installation, Prometheus/Alertmanager/Grafana provisioning, dev mock profile, named volumes, `.env.example`, and GHCR CI workflow. Files changed: `Dockerfile`, `compose.yaml`, `.env.example`, `.dockerignore`, `monitoring/`, `.github/workflows/ci.yml`, `scripts/`. Verification: `docker compose config -q` passed; app/Prometheus/Alertmanager/Grafana and dev mock containers started; all app endpoints returned 200/404 as specified; container `make test` passed 32 tests and container `make train` completed v1/v2 logistic selection.

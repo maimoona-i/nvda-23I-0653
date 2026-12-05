@@ -12,3 +12,4 @@ env/
 *webhook*
 data/raw/
 /data/nvda.csv
+wheels/

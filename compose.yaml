@@ -1,0 +1,81 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env_file:
+      - .env
+    environment:
+      EVIDENCE_PATH: /evidence
+      PYTHONPATH: /app
+    ports:
+      - "8000:8000"
+    volumes:
+      - evidence:/evidence
+      - models:/app/models
+      - mlruns:/app/mlruns
+      - ./data:/app/data:ro
+    depends_on:
+      - prometheus
+      - alertmanager
+    restart: unless-stopped
+
+  mock:
+    profiles: ["dev"]
+    build:
+      context: .
+      dockerfile: Dockerfile
+    env_file:
+      - .env
+    environment:
+      ENABLE_INSTRUCTOR_MOCK: "1"
+      DATA_MODE: "offline"
+      MOCK_PORT: "8100"
+      MOCK_HOST: "0.0.0.0"
+    ports:
+      - "8100:8100"
+    command: ["python", "-m", "src.mock_instructor_api"]
+    volumes:
+      - ./data:/app/data:ro
+
+  prometheus:
+    image: prom/prometheus
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+    ports:
+      - "9090:9090"
+
+  alertmanager:
+    image: prom/alertmanager
+    env_file:
+      - .env
+    environment:
+      SLACK_WEBHOOK_URL: ${SLACK_WEBHOOK_URL:-http://127.0.0.1:1}
+    volumes:
+      - ./monitoring/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - ./scripts/alertmanager_entrypoint.sh:/entrypoint.sh:ro
+    command: []
+    ports:
+      - "9093:9093"
+    entrypoint: ["/bin/sh", "/entrypoint.sh"]
+
+  grafana:
+    image: grafana/grafana
+    depends_on:
+      - prometheus
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: admin
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana:/var/lib/grafana
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+
+volumes:
+  evidence:
+  models:
+  mlruns:
+  grafana:

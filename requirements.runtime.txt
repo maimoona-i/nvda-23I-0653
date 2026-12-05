@@ -1,0 +1,9 @@
+fastapi
+httpx
+joblib
+mlflow-skinny
+prometheus-client
+scikit-learn
+scipy
+uvicorn
+pytest

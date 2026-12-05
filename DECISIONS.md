@@ -12,6 +12,8 @@
 - Keep `data/nvda.csv` ignored and reproducibly generate it with `make data`; the raw 29 MB source remains excluded, while DVC snapshots will be recorded separately after manual DVC installation.
 - Build each feature from bars through the prediction session only: 1/5/10-session close returns, 10/20-session return volatility, log-volume change, high-low range, intraday return, and overnight gap. Label each row from the next observed session close, ties as 0, and omit the final unlabeled bar.
 - Use five expanding `TimeSeriesSplit` folds without shuffling. Compare the SPEC trailing-60-label clipped historical UP fraction, standardized logistic regression, and a depth-3 decision tree with at least 20 samples per leaf. Select the lowest out-of-fold Brier score because probability quality is the primary scoring objective.
+- Deployment uses only python:3.12-slim, prom/prometheus, prom/alertmanager, and grafana/grafana. The app carries mlflow-skinny locally and installs runtime packages strictly from the wheel cache. DVC is excluded from the container runtime requirements. Named volumes persist evidence, models, MLflow, and Grafana state.
+- Alertmanager receives `SLACK_WEBHOOK_URL` only at runtime and generates a local config with an empty/non-public loopback fallback; no webhook credential is stored in Git or monitoring source. Grafana dashboard panels cover validation, drift, submissions, latency, and model retrains.
 
 ## Risks
 

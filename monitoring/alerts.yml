@@ -1,0 +1,31 @@
+groups:
+  - name: nvda-operational
+    rules:
+      - alert: NVDAAppDown
+        expr: up{job="nvda-app"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: "NVDA app is down"
+      - alert: NVDADataValidationFailures
+        expr: increase(nvda_data_validation_failures_total[5m]) > 0
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "NVDA data validation failures detected"
+      - alert: NVDADataDrift
+        expr: nvda_drift_detected == 1
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "NVDA drift detected"
+      - alert: NVDASubmissionFailures
+        expr: increase(nvda_submission_failures_total[5m]) > 0
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: "NVDA prediction submissions are failing"

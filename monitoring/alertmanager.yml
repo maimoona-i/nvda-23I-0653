@@ -1,0 +1,13 @@
+global:
+  resolve_timeout: 1m
+
+route:
+  receiver: slack
+
+receivers:
+  - name: slack
+    slack_configs:
+      - api_url: '${SLACK_WEBHOOK_URL}'
+        send_resolved: true
+        title: 'NVDA MLOps alert'
+        text: '{{ range .Alerts }}{{ .Annotations.summary }}{{ end }}'
