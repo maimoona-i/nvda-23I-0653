@@ -24,6 +24,8 @@
 - The DVC local-remote retrieval flow was initially unverified. It was later verified with `dvc status` and a temporary fresh clone whose removed snapshot outputs were restored by `dvc pull`; manifest hashes matched the restored files.
 - MLflow 3.18 rejects its file store by default; the trainer explicitly sets `MLFLOW_ALLOW_FILE_STORE=true` to honor the requested local file-store workflow.
 - A first artifact reload check found the baseline model class had been serialized under `__main__`; moving it to `src/model_types.py` made both versioned joblib artifacts importable and reloadable.
+- Keep the instructor API mock in `src/mock_instructor_api.py` and require both `ENABLE_INSTRUCTOR_MOCK=1` and `DATA_MODE=offline`; this keeps local contract tests separate and prevents accidental mock use in replay. The mock reads only `data/nvda.csv` and does not issue outbound requests.
+- Mock-only market shifts multiply or widen existing local bars; they are explicit development perturbations and are never enabled in replay.
 
 ## Bugs and Debugging
 

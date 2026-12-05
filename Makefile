@@ -1,6 +1,6 @@
 PYTHON ?= python3
 
-.PHONY: all data extract validate test train dvc-setup
+.PHONY: all data extract validate test train mock-api dvc-setup
 
 all: data test
 
@@ -17,6 +17,9 @@ test:
 
 train:
 	$(PYTHON) -m src.ml_pipeline --snapshot all
+
+mock-api:
+	ENABLE_INSTRUCTOR_MOCK=1 DATA_MODE=offline $(PYTHON) -m src.mock_instructor_api
 
 dvc-setup:
 	bash scripts/dvc_setup.sh
