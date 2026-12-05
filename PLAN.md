@@ -53,4 +53,5 @@ Data flow: read only the supplied CSV in offline mode; select NVDA rows, validat
 
 ## Evolution
 
-- 2026-12-05: Initial plan recorded before application code. The current repository contains the specification and setup documentation only; every planned capability remains unimplemented until verified.
+- 2026-12-05: Initial plan recorded before application code; at that point the repository contained only the specification and setup documentation.
+- 2026-12-05: Implemented a dependency-free CSV extractor and reusable OHLCV validator; six tests pass. Permanent rules are also copied into `AGENTS.md` and `.github/copilot-instructions.md`. DVC/versioned snapshots remain the next data milestone.
