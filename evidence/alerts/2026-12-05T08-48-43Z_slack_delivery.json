@@ -1,0 +1,18 @@
+{
+  "timestamp_utc": "2026-12-05T08:48:43Z",
+  "method": "Alertmanager API test alert",
+  "alertname": "NVDARealSlackDeliveryTest",
+  "receiver": "slack",
+  "alert_state": "active",
+  "fingerprint": "b51eeab99cac9c07",
+  "alertmanager_status": "ready",
+  "slack_notifications_total": 1,
+  "slack_notifications_failed_total": 0,
+  "secret_present": true,
+  "secret_redacted": true,
+  "webhook_url": "<redacted>",
+  "app_restored": true,
+  "verification": "Alertmanager API accepted the alert, routed it to the slack receiver, and Slack notification counter increased to 1 with all failed Slack reasons at 0.",
+  "source_alertmanager_api": "http://127.0.0.1:9093/api/v2/alerts",
+  "source_metrics": "http://127.0.0.1:9093/metrics"
+}

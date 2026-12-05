@@ -14,4 +14,4 @@ receivers:
         title: 'NVDA MLOps alert'
         text: '{{ range .Alerts }}{{ .Annotations.summary }}{{ end }}'
 EOF
-exec /bin/alertmanager --config.file=/tmp/alertmanager.yml "$@"
+exec /bin/alertmanager --config.file=/tmp/alertmanager.yml --log.level=debug "$@"

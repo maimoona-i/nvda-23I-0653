@@ -1,0 +1,8 @@
+{
+  "timestamp_utc": "2026-12-05T08:48:43Z",
+  "annotations": {"summary": "NVDA MLOps real Slack delivery test 2026-12-05"},
+  "fingerprint": "b51eeab99cac9c07",
+  "receiver": "slack",
+  "state": "active",
+  "labels": {"alertname": "NVDARealSlackDeliveryTest", "service": "nvda-app", "severity": "critical"}
+}

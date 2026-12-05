@@ -1,0 +1,9 @@
+{
+  "timestamp_utc": "2026-12-05T08:48:43Z",
+  "cluster_status": "ready",
+  "receiver": "slack",
+  "api_url": "<secret>",
+  "secret_redacted": true,
+  "alertmanager_version": "0.35.1",
+  "uptime": "2026-12-05T08:47:16.175Z"
+}

@@ -41,3 +41,5 @@
 - Data drift uses return, 20-session rolling volatility, and volume distributions. The minimum window is 60 bars per reference/current sample; PSI threshold is 0.25 and KS statistic threshold is 0.10. A return, volatility, or volume threshold breach triggers retraining.
 - Performance drift uses rolling Brier over up to 60 matured outcomes and requires at least 30 outcomes. The fixed threshold is 0.30; malformed bars remain validation failures, not drift proof.
 - Retraining requires at least 60 visible valid observations. Promotion requires candidate Brier not above incumbent Brier +0.02 and baseline Brier +0.005. Promotion records version/hash/MLflow run; rejection keeps incumbent; failed retraining falls back to previous hash-verified model.
+
+- Slack delivery was verified with a real Alertmanager API test alert after restarting the private runtime configuration. Alertmanager accepted and routed the alert to the slack receiver, Slack notification total increased to 1, and no Slack failure reason was reported. Evidence under evidence/alerts/ is redacted and contains no webhook URL or credential material.
