@@ -4,10 +4,10 @@
 An auditable, self-operating NVDA next-session direction service. This is a simulated research system, not investment advice or an order-execution service. The assignment contract is [docs/SPEC.md](docs/SPEC.md).
 
 ## Quick start
-Not implemented yet. Runtime configuration and startup instructions will be added after the service is built.
+Install project dependencies manually with `python -m pip install -r requirements.txt` when network access permits. For the data step, run `make data` to extract and validate the supplied local CSV. The raw input must be present at `data/raw/all_stocks_5yr.csv`.
 
 ## Test
-Not implemented yet. A single reproducible test command will be documented after tests are added.
+Run `make test` for the standard-library unit suite. Run `make all` to extract, validate, and test the data pipeline.
 
 ## Train
 Not implemented yet. A reproducible training command will be documented after the training pipeline is built.
@@ -26,3 +26,4 @@ Predictions are uncertain estimates based only on available historical data. Mar
 - 2026-12-05: Initialized Git on `main` and verified private/runtime data exclusions. Files changed: `.gitignore`, `CLAUDE.md`, `README.md`, `docs/SPEC.md`, `prompts.jsonl`. Verification: `git init -b main` succeeded; `git check-ignore -v data/raw/all_stocks_5yr.csv .env` matched `data/raw/` and `.env` rules.
 - 2026-12-05: Recorded the initial architecture, services, 180-minute build order, risks, and rubric mapping; added decision-record headings and initial constraints. Files changed: `PLAN.md`, `DECISIONS.md`, `README.md`. Verification: `git diff --check` passed and heading checks for Architecture, Three-Hour Build Order, Evolution, Choices, and Policy Rationale all passed.
 - 2026-12-05: Added standard-library NVDA extraction and reusable OHLCV validation; copied permanent rules to `AGENTS.md` and `.github/copilot-instructions.md`, corrected P001's tool label, and recorded this request as P002. Files changed: `src/__init__.py`, `src/data_pipeline.py`, `src/validation.py`, `tests/test_validation.py`, `AGENTS.md`, `.github/copilot-instructions.md`, `prompts.jsonl`, `README.md`, `PLAN.md`, `DECISIONS.md`. Verification: `/usr/bin/python3.12 -m unittest discover -s tests -v` passed all 6 tests.
+- 2026-12-05: Added Make targets, dependency list using `mlflow-skinny`, and executable deferred DVC workflow script; documented manual setup and local-remote rationale. Files changed: `.gitignore`, `Makefile`, `requirements.txt`, `scripts/dvc_setup.sh`, `README.md`, `PLAN.md`, `DECISIONS.md`, `prompts.jsonl`. Verification: `make PYTHON=/usr/bin/python3.12 all` extracted 1,259 rows (`2013-02-08` to `2018-02-07`), validated 1,259 with 0 rejected, and passed all 6 tests; CSV contract check passed; `bash -n scripts/dvc_setup.sh` passed; `make dvc-setup` stopped before DVC initialization with the expected manual-install message because `dvc` is absent.

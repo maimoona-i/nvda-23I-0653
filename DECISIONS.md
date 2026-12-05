@@ -7,6 +7,9 @@
 - Keep offline testing isolated from the instructor API and use local fixtures/mock responses for contract tests.
 - Defer model features, thresholds, and promotion criteria until the supplied data and past-only validation can be measured; freeze justified criteria in code before replay.
 - Use Python's standard-library `csv` module for extraction and validation to avoid extra runtime dependencies for this data step.
+- Use `mlflow-skinny` with a local file store rather than the full MLflow server image, reducing image and service complexity while retaining the required local run/artifact tracking.
+- Put DVC's local remote under `dvc_storage/` and commit its objects with the snapshot metadata. The remote URL is repository-relative, allowing a fresh clone to run `dvc pull` without a separate external storage service; this remains a planned behavior until the user runs the DVC script.
+- Keep `data/nvda.csv` ignored and reproducibly generate it with `make data`; the raw 29 MB source remains excluded, while DVC snapshots will be recorded separately after manual DVC installation.
 
 ## Risks
 
@@ -14,7 +17,8 @@
 - Slack and DVC infrastructure availability is not yet verified; delivery/access cannot be claimed until exercised.
 - Replay timing, malformed snapshots, and retries make persistence and strict idempotency correctness-critical.
 - The three-hour build window is tight relative to the required service/tool breadth; prioritize functioning evidence over file-presence claims.
-- DVC is not installed in the selected system Python environment; the data step will use a minimal pip installation and verify local-remote behavior before claiming reproducibility.
+- DVC is not installed in the selected system Python environment, and the user requested manual installation; DVC initialization, pushes, tags, and data-manifest generation are deferred to `scripts/dvc_setup.sh`.
+- The DVC local-remote retrieval flow is not yet verified because DVC is unavailable; do not claim snapshot hashes, tags, or `evidence/data_manifest.json` exist until the setup script completes.
 
 ## Bugs and Debugging
 

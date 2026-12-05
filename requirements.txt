@@ -1,0 +1,6 @@
+dvc
+fastapi
+mlflow-skinny
+prometheus-client
+scikit-learn
+uvicorn

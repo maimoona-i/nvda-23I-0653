@@ -11,3 +11,4 @@ env/
 !.env.example
 *webhook*
 data/raw/
+/data/nvda.csv
