@@ -14,11 +14,11 @@
 ## Risks
 
 - The CSV may contain multiple tickers and requires NVDA-only filtering.
-- Slack and DVC infrastructure availability is not yet verified; delivery/access cannot be claimed until exercised.
+- Slack infrastructure availability is not yet verified; delivery/access cannot be claimed until exercised.
 - Replay timing, malformed snapshots, and retries make persistence and strict idempotency correctness-critical.
 - The three-hour build window is tight relative to the required service/tool breadth; prioritize functioning evidence over file-presence claims.
-- DVC is not installed in the selected system Python environment, and the user requested manual installation; DVC initialization, pushes, tags, and data-manifest generation are deferred to `scripts/dvc_setup.sh`.
-- The DVC local-remote retrieval flow is not yet verified because DVC is unavailable; do not claim snapshot hashes, tags, or `evidence/data_manifest.json` exist until the setup script completes.
+- Earlier in the workflow DVC was absent and the user requested manual installation, so initialization was deferred to `scripts/dvc_setup.sh`. The user subsequently ran that script; this was verified on 2026-12-05.
+- The DVC local-remote retrieval flow was initially unverified. It was later verified with `dvc status` and a temporary fresh clone whose removed snapshot outputs were restored by `dvc pull`; manifest hashes matched the restored files.
 
 ## Bugs and Debugging
 
