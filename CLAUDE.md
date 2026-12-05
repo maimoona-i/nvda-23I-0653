@@ -1,0 +1,7 @@
+# Permanent Working Rules
+
+- Follow `docs/SPEC.md` exactly for names, endpoints, JSON fields, environment variables, metrics, and required filenames. If anything is unclear or conflicts, record the issue in `DECISIONS.md` and do not silently invent a contract.
+- Never use future data, future labels, public replay outcomes, external market-data services, fabricated observations, fabricated prompts, or invented verification results. Offline mode must not contact the instructor API.
+- After every completed work step, append a dated `Development Log` entry to `README.md` describing what changed, files changed, the verification command, and its actual result. Update `PLAN.md` while preserving the original plan and adding progress under `Evolution`. Record choices, risks, and bugs in `DECISIONS.md`. Append one JSON object line to `prompts.jsonl` with exactly these keys: `id`, `timestamp_utc`, `tool`, `task`, `prompt`, `response`, `parent_id`, `decision`, `verification`, `evidence_ref`. Keep prompts exact, responses factual, and secrets redacted.
+- Make a meaningful Git commit and push after every completed work step. Keep the branch `main` and use focused commit messages. Never commit secrets, `.env`, or webhook credentials/files. Verify each claim and command result before recording it.
+- Keep dependencies minimal and CPU-friendly. Do not add application code until the initial plan is committed.

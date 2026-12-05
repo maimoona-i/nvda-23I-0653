@@ -1,0 +1,26 @@
+# NVDA Market Intelligence
+
+## Overview
+An auditable, self-operating NVDA next-session direction service. This is a simulated research system, not investment advice or an order-execution service. The assignment contract is [docs/SPEC.md](docs/SPEC.md).
+
+## Quick start
+Not implemented yet. Runtime configuration and startup instructions will be added after the service is built.
+
+## Test
+Not implemented yet. A single reproducible test command will be documented after tests are added.
+
+## Train
+Not implemented yet. A reproducible training command will be documented after the training pipeline is built.
+
+## Architecture
+Planned. See [PLAN.md](PLAN.md) for the initial architecture and build sequence.
+
+## Agent states
+To be defined with the replay listener implementation; contract states include WAITING, OPEN, CLOSED, and FINISHED.
+
+## Limitations
+Predictions are uncertain estimates based only on available historical data. Market conditions and input quality can change; the service cannot guarantee returns and does not execute trades. Replay mode must use only the instructor-visible snapshot and must not use future data.
+
+## Development Log
+- 2026-12-05: Downloaded and read the complete source-of-truth specification into `docs/SPEC.md`. Files changed: `docs/SPEC.md`. Verification: `wc -l -c docs/SPEC.md` returned `273 37810 docs/SPEC.md`; the complete 273-line file was opened and read.
+- 2026-12-05: Initialized Git on `main` and verified private/runtime data exclusions. Files changed: `.gitignore`, `CLAUDE.md`, `README.md`, `docs/SPEC.md`, `prompts.jsonl`. Verification: `git init -b main` succeeded; `git check-ignore -v data/raw/all_stocks_5yr.csv .env` matched `data/raw/` and `.env` rules.
