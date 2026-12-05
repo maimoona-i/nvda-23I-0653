@@ -18,6 +18,7 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install --disable-pip-version-check -r requirements.txt
       - run: make PYTHON=python test
+      - run: python -m pip download -d wheels -r requirements.runtime.txt
       - run: docker build -t nvda-app:test .
       - name: Login GHCR
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'
