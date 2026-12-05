@@ -29,7 +29,7 @@
 
 ## Bugs and Debugging
 
-- None observed during repository setup. Record each discovered issue, reproduction, and verified resolution here as work proceeds.
+- Replay model cutoff bug: v2 trained through 2018-02-07 was initially submitted with as_of 2018-02-06, causing mock HTTP 422. The agent now clips the submitted cutoff to as_of for both PREDICTED and ABSTAINED payloads and removes terminal-failure pending payloads. A corrected mock run then returned HTTP 201 and a receipt.
 
 ## Policy Rationale
 
@@ -37,3 +37,5 @@
 - Credentials stay outside Git, including `.env` and Slack webhook material; logs and metrics must not include tokens.
 - Predictions must remain explicitly uncertain research outputs and must not be presented as trading advice or guaranteed returns.
 - Use an in-repository DVC remote (`dvc_storage`) and include its small NVDA snapshot objects in Git. This is chosen so a fresh clone contains the local remote content and can retrieve tracked snapshots without relying on an unavailable external DVC service.
+
+- Fixed model selection rule: the baseline is retained only for comparison; one genuine supervised candidate is selected for serving. A standardized logistic regression with C=0.001 passed both snapshots. Its v1/v2 Brier scores are 0.2484/0.2482, beating the baseline (0.2518/0.2514) and tree (0.2762/0.2701). This gives the deployed model better walk-forward probability quality while remaining strongly regularized.

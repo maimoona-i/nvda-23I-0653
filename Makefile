@@ -1,6 +1,6 @@
 PYTHON ?= python3
 
-.PHONY: all data extract validate test train mock-api dvc-setup
+.PHONY: all data extract validate test train service mock-api dvc-setup
 
 all: data test
 
@@ -23,3 +23,6 @@ mock-api:
 
 dvc-setup:
 	bash scripts/dvc_setup.sh
+
+service:
+	DATA_MODE=$${DATA_MODE:-offline} $(PYTHON) -m uvicorn src.service:app --host 0.0.0.0 --port 8000

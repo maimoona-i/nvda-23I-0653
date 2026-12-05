@@ -1,5 +1,7 @@
 dvc
 fastapi
+httpx
+joblib
 mlflow-skinny
 prometheus-client
 scikit-learn

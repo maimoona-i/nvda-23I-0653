@@ -132,8 +132,8 @@ def walk_forward_splits(sample_count: int) -> list[tuple[np.ndarray, np.ndarray]
 
 def _new_models() -> dict[str, Any]:
     return {
-        "logistic_regression": make_pipeline(
-            StandardScaler(), LogisticRegression(max_iter=2000, C=1.0, random_state=23)
+        "strongly_regularized_logistic": make_pipeline(
+            StandardScaler(), LogisticRegression(max_iter=3000, C=0.001, random_state=23)
         ),
         "decision_tree": DecisionTreeClassifier(
             max_depth=3, min_samples_leaf=20, random_state=23
@@ -182,7 +182,11 @@ def evaluate_candidates(
         name: _metrics(observed_array, np.asarray(probabilities, dtype=float))
         for name, probabilities in predictions.items()
     }
-    selected = min(result, key=lambda name: result[name]["brier"])
+    supervised_names = tuple(_new_models())
+    selected = min(
+        supervised_names,
+        key=lambda name: result[name]["brier"],
+    )
     return result, selected
 
 

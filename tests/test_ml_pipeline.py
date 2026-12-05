@@ -70,10 +70,12 @@ class MLFeatureAndEvaluationTests(unittest.TestCase):
         features = rng.normal(size=(120, 4))
         labels = np.tile(np.asarray([0, 1], dtype=int), 60)
         metrics, selected = evaluate_candidates(features, labels)
-        self.assertEqual(selected, min(metrics, key=lambda name: metrics[name]["brier"]))
+        supervised = {"strongly_regularized_logistic", "decision_tree"}
+        self.assertIn(selected, supervised)
+        self.assertEqual(selected, min(supervised, key=lambda name: metrics[name]["brier"]))
         self.assertEqual(
             set(metrics),
-            {"historical_60_label_baseline", "logistic_regression", "decision_tree"},
+            {"historical_60_label_baseline", "strongly_regularized_logistic", "decision_tree"},
         )
 
     def test_baseline_serving_model_returns_finite_probability(self) -> None:
