@@ -29,3 +29,4 @@
 - Future rows, future labels, external market data during replay, and invented verification results are prohibited.
 - Credentials stay outside Git, including `.env` and Slack webhook material; logs and metrics must not include tokens.
 - Predictions must remain explicitly uncertain research outputs and must not be presented as trading advice or guaranteed returns.
+- Use an in-repository DVC remote (`dvc_storage`) and include its small NVDA snapshot objects in Git. This is chosen so a fresh clone contains the local remote content and can retrieve tracked snapshots without relying on an unavailable external DVC service.

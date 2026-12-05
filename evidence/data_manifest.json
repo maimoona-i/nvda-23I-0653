@@ -1,0 +1,16 @@
+{
+  "roll_no": "23I-0653",
+  "snapshots": {
+    "v1": {
+      "cutoff_date": "2017-02-07",
+      "dvc_file": "data/snapshots/v1/nvda.csv.dvc",
+      "first_date": "2013-02-08",
+      "git_tag": "data-v1",
+      "last_date": "2017-02-07",
+      "path": "data/snapshots/v1/nvda.csv",
+      "row_count": 1007,
+      "sha256": "4f32dd795f7c8461dcae31b92011f9fd0009e8954c9dba4c927345a803221f11"
+    }
+  },
+  "source": "data/raw/all_stocks_5yr.csv"
+}

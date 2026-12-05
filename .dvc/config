@@ -1,0 +1,4 @@
+[core]
+    remote = repo-local
+['remote "repo-local"']
+    url = ../dvc_storage
