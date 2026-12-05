@@ -15,6 +15,7 @@ import httpx
 import joblib
 
 from src.validation import validate_bars
+from src.drift import data_drift, performance_drift, retrain_and_gate
 
 
 def utcnow() -> str:
@@ -61,6 +62,8 @@ class ReplayAgent:
         self._accepted: dict[str, dict[str, Any]] = {}
         self._thread: threading.Thread | None = None
         self._stop = threading.Event()
+        self.matured_labels: list[int] = []
+        self.matured_probabilities: list[float] = []
         self._load_model()
 
     def _load_model(self) -> None:
@@ -249,16 +252,68 @@ class ReplayAgent:
             self.submit(session, payload)
             return payload
 
-        closes = [float(row["close"]) for row in valid]
-        drift = min(1.0, abs(closes[-1] - closes[-2]) / max(abs(closes[-2]), 1.0) * 10)
-        drift_threshold = 0.20
-        self.drift_detected = drift >= drift_threshold
+        reference_bars = valid[max(0, len(valid) - 120 - 60):max(60, len(valid) - 60)]
+        data_drift_result = data_drift(reference_bars, valid[-60:])
+        drift = float(max(
+            (check["psi"] for check in data_drift_result.get("checks", {}).values()),
+            default=0.0,
+        ))
+        drift_threshold = 0.25
+        self.drift_detected = bool(data_drift_result["detected"])
         with self.metrics.lock:
             self.metrics.drift_detected = int(self.drift_detected)
         self.local_event("DRIFT_CHECK", "DETECTED" if self.drift_detected else "CLEAR", event_id,
                          {"statistic": drift, "threshold": drift_threshold, "window": len(valid)})
+
+        performance_result = performance_drift(self.matured_labels, self.matured_probabilities)
+        self.drift_detected = self.drift_detected or bool(performance_result["detected"])
+        drift_details = {"statistic": drift, "threshold": drift_threshold, "window": len(valid),
+                         "data_drift": data_drift_result, "performance_drift": performance_result}
+        self.local_event("DRIFT_CHECK", "DETECTED" if self.drift_detected else "CLEAR", event_id, drift_details)
         self.central_event("DRIFT_CHECK", "DETECTED" if self.drift_detected else "CLEAR", event_id,
-                           f"{event_id}-drift", {"statistic": drift, "threshold": drift_threshold, "window": len(valid)})
+                           f"{event_id}-drift", drift_details)
+        if self.drift_detected:
+            minimum = 60
+            if len(valid) < minimum:
+                details={"trigger_evidence_id":f"{event_id}-drift","labeled_samples":len(valid),"minimum_samples":minimum}
+                self.local_event("RETRAIN_REQUESTED", "BLOCKED", event_id, details)
+                self.central_event("RETRAIN_REQUESTED", "BLOCKED", event_id, f"{event_id}-retrain-request", details)
+            else:
+                details={"trigger_evidence_id":f"{event_id}-drift","labeled_samples":len(valid),"minimum_samples":minimum}
+                self.local_event("RETRAIN_REQUESTED", "REQUESTED", event_id, details)
+                self.central_event("RETRAIN_REQUESTED", "REQUESTED", event_id, f"{event_id}-retrain-request", details)
+                try:
+                    self.local_event("TRAIN", "STARTED", event_id,
+                                     {"trigger_evidence_id":f"{event_id}-drift","data_snapshot_rows":len(valid),"candidate":"strongly_regularized_logistic"})
+                    retrain_result = retrain_and_gate(valid, 0.2514, self.evidence_dir, event_id)
+                    self.local_event("TRAIN", retrain_result["outcome"].upper(), event_id,
+                                     {"labeled_samples":retrain_result.get("labeled_samples",0),"candidate_metrics":retrain_result.get("candidate_metrics",{})})
+                    self.local_event("QUALITY_CHECK", "PASS" if retrain_result["gate"]["pass"] else "FAIL", event_id,
+                                     retrain_result["gate"])
+                    outcome = retrain_result["outcome"]
+                    if outcome == "promoted":
+                        pointer = retrain_result["promotion"]
+                        self.model_payload = joblib.load(pointer["path"])
+                        self.model_version = pointer["version"]
+                        self.model_sha = pointer["sha256"]
+                        self.trained_through = pointer["trained_through"]
+                        with self.metrics.lock:
+                            self.metrics.retrains["promoted"] += 1
+                        self.local_event("PROMOTE", "PROMOTED", event_id, pointer)
+                    elif outcome == "rejected":
+                        with self.metrics.lock:
+                            self.metrics.retrains["rejected"] += 1
+                        self.local_event("REJECT", "REJECTED", event_id, retrain_result["gate"])
+                    else:
+                        with self.metrics.lock:
+                            self.metrics.retrains["failed"] += 1
+                        self.local_event("REJECT", "FAILED", event_id, retrain_result)
+                except (OSError, ValueError, KeyError) as error:
+                    fallback = self.fallback_to_previous()
+                    with self.metrics.lock:
+                        self.metrics.retrains["failed"] += 1
+                    self.local_event("REJECT", "FAILED", event_id,
+                                     {"error":type(error).__name__,"message":str(error),"fallback_previous":fallback})
 
         if not self.ready():
             payload = self._abstention(session, "MODEL_UNAVAILABLE", self.drift_detected)
@@ -299,6 +354,16 @@ class ReplayAgent:
         self.submit(session, payload)
         with self.metrics.lock:
             self.metrics.latencies.append(time.monotonic() - started)
+        if self.latest_prediction is not None:
+            latest = self.latest_prediction
+            if latest.get("status") == "PREDICTED" and latest.get("target_date") == str(snapshot.get("as_of")):
+                target_rows = [row for row in valid if row["date"] == latest["target_date"]]
+                prior_rows = [row for row in valid if row["date"] == latest["as_of"]]
+                if target_rows and prior_rows:
+                    label = int(float(target_rows[0]["close"]) > float(prior_rows[0]["close"]))
+                    self.matured_labels.append(label)
+                    self.matured_probabilities.append(float(latest["probability_up"]))
+                    self.latest_prediction = None
         return payload
 
     def _abstention(self, session: dict[str, Any], reason: str, drift: bool) -> dict[str, Any]:
@@ -362,3 +427,25 @@ class ReplayAgent:
                     self.metrics.submission_failures += 1
                 time.sleep(1)
         return None
+
+    def fallback_to_previous(self) -> bool:
+        path = Path("models/previous.json")
+        if not path.exists():
+            return False
+        pointer = json.loads(path.read_text(encoding="utf-8"))
+        if not pointer:
+            return False
+        model_path = Path(pointer["path"])
+        if not model_path.is_absolute():
+            model_path = Path.cwd() / model_path
+        if not model_path.exists():
+            return False
+        payload = joblib.load(model_path)
+        actual = hashlib.sha256(model_path.read_bytes()).hexdigest()
+        if actual != pointer["sha256"]:
+            return False
+        self.model_payload = payload
+        self.model_version = str(pointer["version"])
+        self.model_sha = actual
+        self.trained_through = str(payload["trained_through"])
+        return True

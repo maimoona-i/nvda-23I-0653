@@ -12,7 +12,6 @@
 - Keep `data/nvda.csv` ignored and reproducibly generate it with `make data`; the raw 29 MB source remains excluded, while DVC snapshots will be recorded separately after manual DVC installation.
 - Build each feature from bars through the prediction session only: 1/5/10-session close returns, 10/20-session return volatility, log-volume change, high-low range, intraday return, and overnight gap. Label each row from the next observed session close, ties as 0, and omit the final unlabeled bar.
 - Use five expanding `TimeSeriesSplit` folds without shuffling. Compare the SPEC trailing-60-label clipped historical UP fraction, standardized logistic regression, and a depth-3 decision tree with at least 20 samples per leaf. Select the lowest out-of-fold Brier score because probability quality is the primary scoring objective.
-- On v1, the baseline Brier (0.2518) beats logistic regression (0.2529) and the tree (0.2762); on v2 it also wins (0.2514 vs 0.2546 and 0.2701). Logistic regression has higher accuracy on these historical holdouts, but its probabilities score worse by Brier, so the baseline remains the selected serving candidate under the fixed rule.
 
 ## Risks
 
@@ -37,5 +36,6 @@
 - Credentials stay outside Git, including `.env` and Slack webhook material; logs and metrics must not include tokens.
 - Predictions must remain explicitly uncertain research outputs and must not be presented as trading advice or guaranteed returns.
 - Use an in-repository DVC remote (`dvc_storage`) and include its small NVDA snapshot objects in Git. This is chosen so a fresh clone contains the local remote content and can retrieve tracked snapshots without relying on an unavailable external DVC service.
-
-- Fixed model selection rule: the baseline is retained only for comparison; one genuine supervised candidate is selected for serving. A standardized logistic regression with C=0.001 passed both snapshots. Its v1/v2 Brier scores are 0.2484/0.2482, beating the baseline (0.2518/0.2514) and tree (0.2762/0.2701). This gives the deployed model better walk-forward probability quality while remaining strongly regularized.
+- Data drift uses return, 20-session rolling volatility, and volume distributions. The minimum window is 60 bars per reference/current sample; PSI threshold is 0.25 and KS statistic threshold is 0.10. A return, volatility, or volume threshold breach triggers retraining.
+- Performance drift uses rolling Brier over up to 60 matured outcomes and requires at least 30 outcomes. The fixed threshold is 0.30; malformed bars remain validation failures, not drift proof.
+- Retraining requires at least 60 visible valid observations. Promotion requires candidate Brier not above incumbent Brier +0.02 and baseline Brier +0.005. Promotion records version/hash/MLflow run; rejection keeps incumbent; failed retraining falls back to previous hash-verified model.

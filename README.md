@@ -7,7 +7,7 @@ An auditable, self-operating NVDA next-session direction service. This is a simu
 Install project dependencies manually with `python -m pip install -r requirements.txt` when network access permits. For the data step, run `make data` to extract and validate the supplied local CSV. The raw input must be present at `data/raw/all_stocks_5yr.csv`.
 
 ## Test
-Run `make test` for the standard-library unit suite. Run `make all` to extract, validate, and test the data pipeline.
+Run `make test` for the pytest suite. Run `make all` to extract, validate, and test the data pipeline.
 
 ## Train
 Run `make train` to build past/current-only OHLCV features, evaluate the 60-label baseline, a strongly regularized standardized logistic regression (C=0.001), and a shallow decision tree with five expanding time-series folds, then fit and track v1/v2 artifacts in the local MLflow file store. The baseline remains a comparison only; the lowest-Brier genuine supervised candidate becomes serving. The command writes versioned joblib models, serving/fallback pointers, and `evidence/model_manifest.json`. v1/v2 supervised Brier scores are 0.2484/0.2482, versus baseline scores 0.2518/0.2514.
@@ -26,6 +26,9 @@ To be defined with the replay listener implementation; contract states include W
 ## Limitations
 Predictions are uncertain estimates based only on available historical data. Market conditions and input quality can change; the service cannot guarantee returns and does not execute trades. Replay mode must use only the instructor-visible snapshot and must not use future data.
 
+## Drift and Adaptation
+Data drift compares return, 20-session volatility, and volume distributions with fixed PSI 0.25 / KS 0.10 thresholds and 60-sample windows. Performance drift uses rolling matured-outcome Brier with 30-sample minimum and fixed 0.30 threshold. An actionable alert starts TRAIN, gated QUALITY_CHECK, then PROMOTE or REJECT evidence; insufficient data logs RETRAIN_REQUESTED as BLOCKED.
+
 ## Development Log
 - 2026-12-05: Downloaded and read the complete source-of-truth specification into `docs/SPEC.md`. Files changed: `docs/SPEC.md`. Verification: `wc -l -c docs/SPEC.md` returned `273 37810 docs/SPEC.md`; the complete 273-line file was opened and read.
 - 2026-12-05: Initialized Git on `main` and verified private/runtime data exclusions. Files changed: `.gitignore`, `CLAUDE.md`, `README.md`, `docs/SPEC.md`, `prompts.jsonl`. Verification: `git init -b main` succeeded; `git check-ignore -v data/raw/all_stocks_5yr.csv .env` matched `data/raw/` and `.env` rules.
@@ -39,3 +42,4 @@ Predictions are uncertain estimates based only on available historical data. Mar
 - 2026-12-05: Added an isolated local instructor API mock with deterministic WAITING/OPEN/CLOSED/FINISHED progression, v1/v2 endpoint contracts, scenario switches, and localhost launcher. Files changed: `src/mock_instructor_api.py`, `tests/test_mock_instructor_api.py`, `Makefile`, `README.md`, `PLAN.md`, `DECISIONS.md`, `prompts.jsonl`. Verification: `make PYTHON=.venv/bin/python test` passed 25 tests, including all 13 mock contract tests; `compileall`, `git diff --check`, and Pylance diagnostics passed; live `make mock-api` smoke check returned HTTP 200 for session and bars and HTTP 401 for a wrong token, then the server was stopped.
 - 2026-12-05: Updated README with supervised model selection and student replay service commands. Files changed: `README.md`. Verification: N/A
 - 2026-12-05: Replaced the baseline serving choice with a genuine strongly regularized standardized logistic regression (C=0.001). Files changed: `src/ml_pipeline.py`, `src/agent.py`, `src/service.py`, `tests/test_agent_service.py`, model artifacts, manifest and MLflow runs. Verification: `make PYTHON=.venv/bin/python train` selected the logistic model for v1/v2; v1/v2 Brier 0.2484/0.2482 versus baseline 0.2518/0.2514 and tree 0.2762/0.2701. `make PYTHON=.venv/bin/python test` passed 27 tests; `git diff --check` passed. Local mock replay accepted an exact prediction payload with HTTP 201 and receipt `833e9391b6b6482a8906e20debd9bc78`; agent evidence and pending-payload checks passed; both port-8100 and port-8000 processes were stopped.
+- 2026-12-05: Added fixed PSI/KS data drift and rolling-Brier performance drift, automatic retraining requests, quality-gate promotion/rejection, previous-model fallback, and pytest lifecycle coverage. Files changed: `src/drift.py`, `src/agent.py`, `tests/test_drift_lifecycle.py`, `Makefile`, `DECISIONS.md`, `README.md`, `requirements.txt`. Verification: `make PYTHON=.venv/bin/python test` passed 32 tests with 10 subtests; `git diff --check` passed. No external replay or market API was contacted.

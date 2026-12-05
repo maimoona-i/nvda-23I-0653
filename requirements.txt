@@ -6,3 +6,5 @@ mlflow-skinny
 prometheus-client
 scikit-learn
 uvicorn
+pytest
+scipy

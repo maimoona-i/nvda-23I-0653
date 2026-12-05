@@ -13,7 +13,7 @@ validate: extract
 	$(PYTHON) -m src.data_pipeline validate
 
 test:
-	$(PYTHON) -m unittest discover -s tests -v
+	$(PYTHON) -m pytest -q
 
 train:
 	$(PYTHON) -m src.ml_pipeline --snapshot all
